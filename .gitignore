@@ -1,0 +1,9 @@
+# Uploaded user media (keep directory)
+/uploads/*
+!/uploads/.gitkeep
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
