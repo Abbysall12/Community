@@ -3,7 +3,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/includes/functions.php';
 require_once __DIR__ . '/includes/ui.php';
 $pdo=db();
-$page=(string)($_GET['page']??(current_user()?'dashboard':'home'));
+$page=(string)($_GET['page']??(current_user()?'dashboard':'login'));
 $me=current_user();
 
 if ($_SERVER['REQUEST_METHOD']==='POST') {
@@ -77,6 +77,7 @@ if ($page==='logout') { $_POST=['action'=>'logout','csrf'=>csrf()]; }
 $adminPages=['admin-dashboard','admin-users','admin-items','admin-categories','admin-requests','admin-borrowings','admin-overdue','admin-history','admin-reports'];
 if (in_array($page,$adminPages,true) || str_starts_with($page,'admin-')) require_admin();
 if (in_array($page,['dashboard','my-items','add-item','edit-item','my-borrowings','notifications','profile','requests'],true)) require_login();
+if (!$me && !in_array($page,['login','register'],true)) go('login');
 if ($page==='dashboard' && (current_user()['role'] ?? '')==='admin') go('admin-dashboard');
 
 $titles=['home'=>'Community Resource Sharing','catalog'=>'Browse resources','item'=>'Resource details','login'=>'Sign in','register'=>'Join the community','dashboard'=>'Your dashboard','my-items'=>'My listings','add-item'=>'Add a resource','edit-item'=>'Edit a resource','my-borrowings'=>'My borrowings','requests'=>'Requests for my items','notifications'=>'Notifications','profile'=>'My profile','admin-dashboard'=>'Admin dashboard','admin-users'=>'Manage members','admin-items'=>'Manage resources','admin-categories'=>'Manage categories','admin-requests'=>'Borrowing requests','admin-borrowings'=>'Active borrowings','admin-overdue'=>'Overdue items','admin-history'=>'Borrowing history','admin-reports'=>'Reports'];
@@ -90,7 +91,7 @@ $navItems = sidebar_nav_items($me);
 $firstName = $me ? explode(' ', trim($me['name']))[0] : '';
 $initials = $me ? strtoupper(implode('', array_map(static fn(string $w): string => mb_substr($w, 0, 1), array_slice(preg_split('/\s+/', trim($me['name'])) ?: ['U'], 0, 2)))) : '';
 ?>
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title><?=e($title)?> · Community Shelf</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet"><link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"><link href="assets/css/style.css?v=community-shelf-ui-8" rel="stylesheet"></head><body>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title><?=e($title)?> · Community Shelf</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet"><link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"><link href="assets/css/style.css?v=community-shelf-ui-14" rel="stylesheet"></head><body>
 <?php if ($isAuthPage): ?>
 <main class="auth-showcase">
   <div class="auth-showcase-inner">
@@ -116,7 +117,7 @@ $initials = $me ? strtoupper(implode('', array_map(static fn(string $w): string 
     </div>
     <div class="auth-panel-card <?=$page==='register'?'wide':''?>">
       <div class="auth-brand-header">
-        <a href="index.php?page=home" class="text-decoration-none d-inline-block">
+        <a href="index.php" class="text-decoration-none d-inline-block">
           <img class="auth-logo-img" src="assets/images/kaduolan_logo.jpg" alt="Kaduolan Subdivision">
         </a>
       </div>
@@ -147,7 +148,6 @@ $initials = $me ? strtoupper(implode('', array_map(static fn(string $w): string 
         </form>
         <div class="auth-divider"><span>or</span></div>
         <a class="auth-secondary-btn" href="index.php?page=register"><?=ui_icon('user-plus')?> Create an Account</a>
-        <div class="text-center mt-3"><a class="small text-secondary text-decoration-none" href="index.php?page=home">← Back to Community Shelf</a></div>
       <?php else: ?>
         <h2 class="auth-card-title">Create Account</h2>
         <p class="auth-card-desc">Join Kaduolan Subdivision to share and borrow nearby.</p>
@@ -191,7 +191,6 @@ $initials = $me ? strtoupper(implode('', array_map(static fn(string $w): string 
         </form>
         <div class="auth-divider"><span>or</span></div>
         <a class="auth-secondary-btn" href="index.php?page=login"><?=ui_icon('log-in')?> Already registered? Sign In</a>
-        <div class="text-center mt-3"><a class="small text-secondary text-decoration-none" href="index.php?page=home">← Back to Community Shelf</a></div>
       <?php endif; ?>
     </div>
   </div>
