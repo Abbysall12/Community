@@ -1,11 +1,12 @@
 <?php
 declare(strict_types=1);
 
-// Update these values if your XAMPP MySQL credentials differ.
+// Application database account (least privilege from database/privileges.sql).
+// Run database/privileges.sql in phpMyAdmin/MySQL, or switch back to root if needed.
 const DB_HOST = '127.0.0.1';
 const DB_NAME = 'community_resource_sharing';
-const DB_USER = 'root';
-const DB_PASS = '';
+const DB_USER = 'crs_app';
+const DB_PASS = 'CrsApp!2026#Secure';
 
 function db(): PDO
 {

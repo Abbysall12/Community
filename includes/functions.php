@@ -8,7 +8,7 @@ if (session_status() !== PHP_SESSION_ACTIVE) {
 function e(mixed $value): string { return htmlspecialchars((string)$value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); }
 function go(string $page='home', array $params=[]): never { header('Location: index.php?' . http_build_query(['page'=>$page]+$params)); exit; }
 function csrf(): string { if (empty($_SESSION['csrf'])) $_SESSION['csrf']=bin2hex(random_bytes(32)); return $_SESSION['csrf']; }
-function check_csrf(): void { if (!hash_equals(csrf(), (string)($_POST['csrf']??''))) { http_response_code(419); exit('Invalid form token. Please go back and try again.'); } }
+function check_csrf(): void { if (!hash_equals(csrf(), (string)($_POST['csrf']??''))) { http_response_code(403); exit('Invalid form token. Please go back and try again.'); } }
 function flash(string $type,string $message): void { $_SESSION['flash']=['type'=>$type,'message'=>$message]; }
 function current_user(): ?array { return $_SESSION['user']??null; }
 function require_login(): array { $u=current_user(); if (!$u) { flash('warning','Please sign in to continue.'); go('login'); } $s=db()->prepare('SELECT is_active FROM users WHERE user_id=?'); $s->execute([$u['user_id']]); if (!(int)$s->fetchColumn()) { $_SESSION=[]; session_regenerate_id(true); flash('warning','This account is disabled.'); go('login'); } return $u; }
@@ -17,6 +17,23 @@ function notify(int $userId,string $message): void { $s=db()->prepare('INSERT IN
 function date_label(?string $date): string { return $date ? date('M j, Y',strtotime($date)) : '—'; }
 function status_badge(string $status): string { $class=match(strtolower($status)) {'available','approved','returned'=>'success','pending','active'=>'warning','overdue','rejected','cancelled'=>'danger','borrowed','unavailable'=>'secondary',default=>'light'}; return '<span class="badge text-bg-'.$class.'">'.e($status).'</span>'; }
 function unread_count(int $uid): int { $s=db()->prepare('SELECT COUNT(*) FROM notifications WHERE user_id=? AND is_read=0'); $s->execute([$uid]); return (int)$s->fetchColumn(); }
+
+/**
+ * Append a structured audit entry to activity_logs.
+ */
+function log_activity(?int $userId, string $action, string $entityType, ?int $entityId, string $details, ?string $actorName = null, ?string $actorRole = null): void
+{
+    $me = current_user();
+    $uid = $userId ?? ($me['user_id'] ?? null);
+    $name = $actorName ?? ($me['name'] ?? null);
+    $role = $actorRole ?? ($me['role'] ?? ($uid ? 'member' : 'system'));
+    if (!in_array($role, ['member', 'admin', 'system'], true)) {
+        $role = 'system';
+    }
+    $ip = substr((string)($_SERVER['REMOTE_ADDR'] ?? 'cli'), 0, 45);
+    $s = db()->prepare('INSERT INTO activity_logs (user_id, actor_name, actor_role, action, entity_type, entity_id, details, ip_address) VALUES (?, ?, ?, ?, ?, ?, ?, ?)');
+    $s->execute([$uid ? (int)$uid : null, $name ? mb_strimwidth($name, 0, 120, '') : null, $role, substr($action, 0, 80), substr($entityType, 0, 50), $entityId, mb_strimwidth($details, 0, 500, '…'), $ip]);
+}
 
 function store_uploaded_item_image(array $file): ?string
 {

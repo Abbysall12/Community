@@ -51,6 +51,8 @@ function ui_icon(string $name, string $class = 'ui-icon'): string
         'menu' => '<path d="M3 6h18M3 12h18M3 18h18"/>',
         'arrow-right' => '<path d="M5 12h14"/><path d="M13 6l6 6-6 6"/>',
         'map-pin' => '<path d="M21 10c0 7-9 12-9 12S3 17 3 10a9 9 0 1 1 18 0z"/><circle cx="12" cy="10" r="3"/>',
+        'download' => '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/>',
+        'activity' => '<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>',
     ];
 
     $body = $paths[$name] ?? $paths['grid'];
@@ -84,6 +86,7 @@ function sidebar_nav_items(?array $me): array
             ['page' => 'admin-overdue', 'label' => 'Overdue Items', 'icon' => 'alert', 'match' => ['admin-overdue']],
             ['page' => 'admin-history', 'label' => 'History', 'icon' => 'clock', 'match' => ['admin-history']],
             ['page' => 'admin-reports', 'label' => 'Reports', 'icon' => 'bar-chart', 'match' => ['admin-reports']],
+            ['page' => 'admin-logs', 'label' => 'Activity Logs', 'icon' => 'activity', 'match' => ['admin-logs']],
             ['page' => 'notifications', 'label' => 'Notifications', 'icon' => 'bell', 'match' => ['notifications'], 'badge' => unread_count((int)$me['user_id'])],
             ['page' => 'profile', 'label' => 'My Profile', 'icon' => 'user', 'match' => ['profile']],
         ];
