@@ -56,7 +56,7 @@ if ($_SERVER['REQUEST_METHOD']==='POST') {
                 flash('success','Availability updated.'); go($u['role']==='admin'?'admin-items':'my-items');
             case 'request_item':
                 $u=require_login(); $id=(int)$_POST['item_id']; $s=$pdo->prepare("SELECT owner_id,availability,item_name FROM items WHERE item_id=?"); $s->execute([$id]); $item=$s->fetch(); if (!$item || (int)$item['owner_id']===(int)$u['user_id'] || $item['availability']!=='available') throw new RuntimeException('This item cannot be requested.');
-                $s=$pdo->prepare("SELECT COUNT(*) FROM borrow_requests WHERE item_id=? AND borrower_id=? AND status IN ('Pending','Approved')"); $s->execute([$id,$u['user_id']]); if ($s->fetchColumn()) throw new RuntimeException('You already have an active request for this item.');
+                $s=$pdo->prepare("SELECT COUNT(*) FROM borrow_requests r LEFT JOIN borrowings b ON b.request_id=r.request_id WHERE r.item_id=? AND r.borrower_id=? AND (r.status='Pending' OR (r.status='Approved' AND (b.status IS NULL OR b.status<>'Returned')))"); $s->execute([$id,$u['user_id']]); if ($s->fetchColumn()) throw new RuntimeException('You already have an active request for this item.');
                 $pdo->prepare("INSERT INTO borrow_requests(item_id,borrower_id) VALUES(?,?)")->execute([$id,$u['user_id']]); $reqId=(int)$pdo->lastInsertId();
                 notify((int)$item['owner_id'],$u['name'].' requested to borrow your item.');
                 log_activity((int)$u['user_id'],'BORROW_REQUEST_CREATED','borrow_request',$reqId,'Requested to borrow “'.$item['item_name'].'”');
