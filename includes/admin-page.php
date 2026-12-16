@@ -5,8 +5,7 @@ $adminItems="SELECT i.*,c.category_name,u.name owner_name FROM items i JOIN cate
 function export_buttons(string $scope): void {
   ?>
   <div class="d-flex flex-wrap gap-2">
-    <a class="btn btn-outline-dark btn-sm d-inline-flex align-items-center gap-2" href="index.php?page=admin-export&amp;format=pdf&amp;scope=<?=e($scope)?>" download><?=ui_icon('download')?> Download PDF</a>
-    <a class="btn btn-dark btn-sm d-inline-flex align-items-center gap-2" href="index.php?page=admin-export&amp;format=xlsx&amp;scope=<?=e($scope)?>" download><?=ui_icon('download')?> Download Excel</a>
+    <a class="btn btn-dark btn-sm d-inline-flex align-items-center gap-2" href="index.php?page=admin-export&amp;format=pdf&amp;scope=<?=e($scope)?>" download><?=ui_icon('download')?> Download PDF</a>
   </div>
   <?php
 }

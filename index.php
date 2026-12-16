@@ -128,7 +128,7 @@ function one(string $sql,array $params=[]): ?array { $s=db()->prepare($sql); $s-
 
 if ($page === 'admin-export') {
     $admin = require_admin();
-    $format = strtolower((string)($_GET['format'] ?? 'pdf')) === 'xlsx' ? 'xlsx' : 'pdf';
+    $format = 'pdf';
     $scope = (string)($_GET['scope'] ?? 'all');
     if (!in_array($scope, ['all', 'borrowings', 'overdue', 'members', 'logs'], true)) {
         $scope = 'all';
